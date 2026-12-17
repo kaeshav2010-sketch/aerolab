@@ -1,0 +1,27 @@
+services:
+  # Single always-on cloud service: Express serves both the API and the built React app.
+  # Free tier sleeps after inactivity; upgrade the service plan to Starter for no cold starts.
+  - type: web
+    name: aerolab
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install && npm install --prefix server && npm run build
+    startCommand: node server/src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OPENROUTER_MODELS
+        value: openrouter/free,nvidia/nemotron-3.5-lightning:free
+      - key: RESEND_FROM_EMAIL
+        value: onboarding@resend.dev
+      # Fill these in the Render dashboard (never commit real credentials):
+      - key: CREATOR_EMAIL
+        sync: false
+      - key: CREATOR_PASSWORD
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false

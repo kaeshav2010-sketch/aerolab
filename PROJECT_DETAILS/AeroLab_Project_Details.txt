@@ -1,0 +1,80 @@
+AeroLab - Project Details
+=========================
+
+Project
+-------
+Name: AeroLab
+Type: Aerospace mechanics learning web app (frontend + backend)
+Location: E:\OC\aero-lab
+
+What it includes
+----------------
+- Student access: Create account / Log in with any email + password.
+- Creator-only admin dashboard: view users, login/activity history, help requests, and AI-generated descriptions.
+- Discover: 54+ aircraft across 10 categories with real aircraft photos and AI-assisted search.
+- Experience: selected real aircraft view, 3D interactive model, clickable aircraft parts (fan/inlet/propeller, compressor, combustor, turbine, nozzle/exhaust, wing/airfoil, fuselage/body, cockpit/canopy, tail/stabilizers), airflow animation, camera focus on part click, and mechanics calculations.
+- Help/About pages with AeroLab info.
+
+Creator (Owner) Login
+---------------------
+Creator interface URL (after login): http://localhost:5173/admin
+Login page: http://localhost:5173/login
+
+Email: mark.aerolabs@gmail.com
+Password: Kaeshav_creator@aerolabs
+
+How to sign in as creator:
+1. Open http://localhost:5173
+2. Click "Creator sign in"
+3. Enter the email and password above
+4. You will be redirected to /admin (creator-only dashboard)
+
+How to Run
+----------
+Prerequisites:
+- Node.js installed
+- npm installed
+
+1) Start backend API (Terminal 1)
+   cd E:\OC\aero-lab\server
+   npm install
+   npm start
+
+   API runs at: http://localhost:8787
+   Health check: http://localhost:8787/api/health
+
+2) Start frontend (Terminal 2)
+   cd E:\OC\aero-lab
+   npm install
+   npm run dev
+
+   App runs at: http://localhost:5173
+
+Important URLs
+--------------
+Frontend app: http://localhost:5173
+Login:        http://localhost:5173/login
+Creator admin:http://localhost:5173/admin
+Backend API:  http://localhost:8787
+API health:   http://localhost:8787/api/health
+
+Build / Lint
+------------
+Frontend build:
+  cd E:\OC\aero-lab
+  npm run build
+
+Frontend lint:
+  cd E:\OC\aero-lab
+  npm run lint
+
+Notes
+-----
+- Do NOT use http://localhost:8787 as the website; that is the API only.
+- Creator dashboard is visible only to the creator account.
+- Normal users can create account / log in with any valid email and password.
+- Aircraft images are loaded from Wikimedia Commons URLs (internet required).
+- For real OTP email delivery (if re-enabled), configure Resend/SMTP in server/.env. Current main login flow uses email+password.
+- OpenRouter/Resend API keys should be set as runtime environment variables when needed; do not commit secrets into source files.
+
+Saved on: 2026-12-15

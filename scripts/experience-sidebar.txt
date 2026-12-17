@@ -1,0 +1,149 @@
+        {/* SIDEBAR */}
+        <aside className="xp-sidebar">
+          <div className="xp-sidebar-head">
+            <p className="eyebrow">Mechanics & calculations</p>
+            <h2 className="display xp-sidebar-title">The numbers behind the flow.</h2>
+            <p className="xp-sidebar-sub">Three menus: adjust mechanics, study formulas in Calculations, and test clicked components.</p>
+          </div>
+
+          <div className="xp-side-tabs" role="tablist" aria-label="Experience sidebar menus">
+            <button className={sideTab === 'mechanics' ? 'active' : ''} onClick={() => setSideTab('mechanics')}><Gauge size={15} /> Mechanics</button>
+            <button className={sideTab === 'calculations' ? 'active' : ''} onClick={() => setSideTab('calculations')}><Calculator size={15} /> Calculations</button>
+            <button className={sideTab === 'testing' ? 'active' : ''} onClick={() => setSideTab('testing')}><Fan size={15} /> Part Testing</button>
+          </div>
+
+          {sideTab === 'mechanics' && (
+            <>
+              <div className="xp-side-section">
+                <h3 className="xp-side-h"><Wind size={16} /> Airflow mechanics</h3>
+                <Slider label="Airspeed (V)" value={sim.speed} min={40} max={320} step={5} unit="m/s" onChange={v=>set('speed',v)} />
+                <Slider label="Altitude" value={sim.altitude} min={0} max={12000} step={100} unit="m" onChange={v=>set('altitude',v)} />
+                <Slider label="Wing / ref area (S)" value={sim.area} min={10} max={120} step={1} unit="m2" onChange={v=>set('area',v)} />
+                <Slider label="Angle of attack (alpha)" value={sim.aoa} min={-2} max={18} step={0.5} unit="deg" onChange={v=>set('aoa',v)} />
+                <div className="xp-metrics">
+                  <Metric label="Air density rho" value={`${density.toFixed(3)} kg/m3`} />
+                  <Metric label="Dynamic pressure q" value={`${(q/1000).toFixed(2)} kPa`} />
+                  <Metric label="Mach number" value={mach.toFixed(3)} />
+                  <Metric label="Lift (L = 1/2 rho V^2 S Cl)" value={`${(lift/1000).toFixed(2)} kN`} accent />
+                  <Metric label="Drag (D = 1/2 rho V^2 S Cd)" value={`${(drag/1000).toFixed(2)} kN`} />
+                  <Metric label="L/D ratio" value={liftToDrag.toFixed(2)} accent />
+                </div>
+                <p className="xp-formula-note">Cl ~ {cl(sim.aoa).toFixed(3)} ; Cd ~ {cd(sim.aoa).toFixed(4)} (simplified model)</p>
+              </div>
+
+              <div className="xp-side-section">
+                <h3 className="xp-side-h"><Activity size={16} /> Projection mechanics</h3>
+                <p className="xp-side-p">Forces resolved relative to the flight path / body axes.</p>
+                <div className="xp-metrics">
+                  <Metric label="Lift vertical component" value={`${(lift * Math.cos(sim.aoa*Math.PI/180)/1000).toFixed(2)} kN`} />
+                  <Metric label="Lift horizontal component" value={`${(lift * Math.sin(sim.aoa*Math.PI/180)/1000).toFixed(2)} kN`} />
+                  <Metric label="Weight (W = mg)" value={`${(weightN/1000).toFixed(2)} kN`} />
+                  <Metric label="Net vertical" value={`${(netVertical/1000).toFixed(2)} kN`} accent={netVertical >= 0} warn={netVertical < 0} />
+                  <Metric label="Net horizontal" value={`${(netHorizontal/1000).toFixed(2)} kN`} accent={netHorizontal >= 0} warn={netHorizontal < 0} />
+                </div>
+                <div className="xp-projection-bar">
+                  <div className="xp-proj-row"><span>Lift</span><div className="xp-bar"><div className="xp-bar-fill" style={{width:`${Math.min(100, (lift/(weightN*1.6))*100)}%`, background:'var(--accent)'}} /></div></div>
+                  <div className="xp-proj-row"><span>Weight</span><div className="xp-bar"><div className="xp-bar-fill" style={{width:`${Math.min(100, (weightN/(weightN*1.6))*100)}%`, background:'var(--warm)'}} /></div></div>
+                  <div className="xp-proj-row"><span>Thrust</span><div className="xp-bar"><div className="xp-bar-fill" style={{width:`${Math.min(100, (Math.max(0,thrust)/(weightN*0.8))*100)}%`, background:'var(--accent-2)'}} /></div></div>
+                  <div className="xp-proj-row"><span>Drag</span><div className="xp-bar"><div className="xp-bar-fill" style={{width:`${Math.min(100, (drag/(weightN*0.8))*100)}%`, background:'#ff8a9a'}} /></div></div>
+                </div>
+              </div>
+
+              <div className="xp-side-section">
+                <h3 className="xp-side-h"><Fan size={16} /> Subordinating mechanics</h3>
+                <Slider label="Mass flow (m-dot)" value={sim.massFlow} min={20} max={300} step={5} unit="kg/s" onChange={v=>set('massFlow',v)} />
+                <Slider label="Exhaust velocity (Ve)" value={sim.ve} min={150} max={700} step={10} unit="m/s" onChange={v=>set('ve',v)} />
+                <div className="xp-metrics">
+                  <Metric label="Thrust (T = m-dot (Ve - V0))" value={`${(thrust/1000).toFixed(2)} kN`} accent />
+                  <Metric label="Thrust-to-weight" value={(thrust/weightN).toFixed(3)} />
+                  <Metric label="Power available (T x V)" value={`${(thrust*sim.speed/1000000).toFixed(2)} MW`} />
+                  <Metric label="Specific impulse (proxy)" value={`${(thrust/(sim.massFlow*9.81)).toFixed(1)} s`} />
+                </div>
+              </div>
+            </>
+          )}
+
+          {sideTab === 'calculations' && (
+            <div className="xp-side-section">
+              <h3 className="xp-side-h"><Calculator size={16} /> Calculations</h3>
+              <p className="xp-side-p">Choose a formula. Each result includes the formula, derivation, a YouTube derivation video, the final answer, and how it works.</p>
+              <label className="xp-calc-field">
+                <span>Formula</span>
+                <select value={formulaKey} onChange={e => setFormulaKey(e.target.value)}>
+                  {(formulas.length ? formulas : FALLBACK_FORMULAS.map(k => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) }))).map((f:any) => (
+                    <option key={f.key} value={f.key}>{f.name}</option>
+                  ))}
+                </select>
+              </label>
+              <button className="xp-ctrl" style={{marginBottom:14}} onClick={runCalculation} disabled={calcLoading}>
+                <Sparkles size={15} /> {calcLoading ? 'Calculating...' : 'Run calculation'}
+              </button>
+
+              {calculation && (
+                <motion.div className="xp-calc-card" initial={{opacity:0, y:8}} animate={{opacity:1, y:0}}>
+                  <h4 className="display xp-calc-title">{calculation.name}</h4>
+                  <div className="xp-calc-formula">{calculation.formula}</div>
+                  {calculation.variables?.length > 0 && (
+                    <ul className="xp-calc-vars">{calculation.variables.map((v:string, i:number) => <li key={i}>{v}</li>)}</ul>
+                  )}
+                  <p className="xp-calc-sub">Derivation</p>
+                  <ol className="xp-calc-derivation">
+                    {(calculation.derivation || []).map((d:string, i:number) => <li key={i}>{d}</li>)}
+                  </ol>
+                  {calculation.video?.url && (
+                    <div className="xp-calc-video">
+                      <p className="xp-calc-sub"><Youtube size={14} /> Derivation video</p>
+                      <iframe
+                        src={youtubeEmbed(calculation.video.url)}
+                        title={calculation.video.title || 'Derivation video'}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                      <a href={calculation.video.url} target="_blank" rel="noreferrer">
+                        {calculation.video.title || 'Watch derivation'} <ExternalLink size={13} />
+                      </a>
+                    </div>
+                  )}
+                  <div className="xp-calc-answer">
+                    <span>Final answer</span>
+                    <strong>{calculation.resultDisplay || `${calculation.result} ${calculation.unit || ''}`}</strong>
+                  </div>
+                  <p className="xp-calc-sub">How it works</p>
+                  <p className="xp-calc-how">{calculation.aiExplanation || calculation.howItWorks}</p>
+                  {calculation.source && <p className="xp-formula-note">Engine: {calculation.source}</p>}
+                </motion.div>
+              )}
+            </div>
+          )}
+
+          {sideTab === 'testing' && (
+            <div className="xp-side-section">
+              <h3 className="xp-side-h"><Fan size={16} /> Part Testing</h3>
+              <p className="xp-side-p">Click a part on the 3D aircraft, the 2D diagram, or the part strip. It is added to your active component test list below.</p>
+              <div className="xp-test-list">
+                {addedParts.map(id => {
+                  const p = PARTS.find(x => x.id === id)!
+                  return (
+                    <button key={id} className={`xp-test-item ${selected === id ? 'active' : ''}`} onClick={() => setSelected(id)}>
+                      <span className="xp-part-dot" style={{background:p.color}} />
+                      <span>
+                        <strong>{p.label}</strong>
+                        <small>{p.short}</small>
+                      </span>
+                      {selected === id && <CheckCircle2 size={15} />}
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="xp-metrics" style={{marginTop:16}}>
+                <Metric label="Active simulation" value={part.label} accent />
+                <Metric label="Engine profile" value={profile?.label || engineType.replace(/-/g,' ')} />
+                <Metric label={part.metricLabel} value={part.metric(sim)} accent />
+              </div>
+              <button className="xp-ctrl" style={{marginTop:14}} onClick={() => { setAddedParts([selected]); setSelected('fan') }}>
+                <RotateCcw size={15} /> Reset test list
+              </button>
+              {profile?.note && <p className="xp-side-p" style={{marginTop:14}}><Sparkles size={13} style={{verticalAlign:'middle'}} /> {profile.note}</p>}
+            </div>
+          )}
+        </aside>

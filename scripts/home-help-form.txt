@@ -1,0 +1,36 @@
+            {helpSent ? (
+              <div className="glass" style={{padding:24}}>
+                <h3 className="display help-form-title">Message received</h3>
+                <p className="help-form-sub">The AeroLab AI help desk answered your message.</p>
+                {helpAnswer && <p style={{whiteSpace:'pre-wrap', lineHeight:1.7, fontSize:14, marginTop:12, color:'#c8dcec'}}>{helpAnswer}</p>}
+                <button type="button" className="btn btn-ghost" style={{marginTop:14}} onClick={() => { setHelpSent(false); setHelpAnswer('') }}>Send another</button>
+              </div>
+            ) : (
+              <form className="help-form glass" onSubmit={async (e) => {
+                e.preventDefault()
+                setHelpLoading(true)
+                try {
+                  const r = await api.help({ ...help, topic: 'Home help desk' })
+                  setHelpAnswer(r.answer || 'Message received.')
+                  setHelpSent(true)
+                } catch { setHelpAnswer('Could not send right now. Please try the Help page.') }
+                finally { setHelpLoading(false) }
+              }}>
+                <h3 className="display help-form-title">Send a message</h3>
+                <p className="help-form-sub">Our AI help desk will answer right away.</p>
+                <div className="field">
+                  <label htmlFor="hd-name">Name</label>
+                  <input id="hd-name" placeholder="Your name" value={help.name} onChange={e=>setHelp({...help, name:e.target.value})} required />
+                </div>
+                <div className="field">
+                  <label htmlFor="hd-email">Email</label>
+                  <input id="hd-email" type="email" placeholder="you@university.edu" value={help.email} onChange={e=>setHelp({...help, email:e.target.value})} required />
+                </div>
+                <div className="field">
+                  <label htmlFor="hd-msg">Message</label>
+                  <textarea id="hd-msg" rows={4} placeholder="How can we help?" value={help.message} onChange={e=>setHelp({...help, message:e.target.value})} required />
+                </div>
+                <button type="submit" className="btn btn-primary" style={{width:'100%', justifyContent:'center'}} disabled={helpLoading}>{helpLoading ? 'Sending...' : 'Send message'} <Send size={16} /></button>
+                <p className="help-form-note">AI-powered help desk. Messages are stored for support follow-up.</p>
+              </form>
+            )}
