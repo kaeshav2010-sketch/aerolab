@@ -27,6 +27,7 @@ const content = `export type Aircraft = {
   image: string
   description: string
   highlights: string[]
+  analysis: { title: string; text: string }[]
   features?: string[]
 }
 

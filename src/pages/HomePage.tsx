@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform, useInView } from 'framer-motion'
 import { ArrowRight, Wind, Gauge, BookOpen, Compass, ChevronDown, Send, Wrench, Activity, Sparkles } from 'lucide-react'
 import { aircraft } from '../data/content'
 import { api } from '../lib/api'
+import { onImageError } from '../lib/images'
 import { useAuth } from '../context/authStore'
 import './HomePage.css'
 
@@ -268,7 +269,7 @@ export default function HomePage() {
               <Reveal key={a.id} delay={i * 0.08}>
                 <Link to={`/discover?model=${a.id}`} className="feat-card">
                   <div className="feat-img-wrap">
-                    <img src={a.image} alt={a.name} loading="lazy" />
+                    <img src={a.image} alt={a.name} loading="lazy" onError={onImageError} />
                     <div className="feat-img-overlay" />
                     <span className="tag accent feat-tag">{a.category}</span>
                   </div>

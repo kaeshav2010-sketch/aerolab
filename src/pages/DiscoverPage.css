@@ -88,13 +88,18 @@
 .modal-media-text { position: absolute; left: 28px; right: 28px; bottom: 28px; z-index: 1; }
 .modal-title { font-size: clamp(30px, 4vw, 48px); color: #f3f9ff; margin: 10px 0 6px; line-height: 1; }
 .modal-maker { color: #c8dced; font-size: 15px; }
-.modal-content { padding: 36px 32px; display: flex; flex-direction: column; justify-content: center; }
+.modal-content { padding: 36px 32px; display: flex; flex-direction: column; justify-content: flex-start; }
 .modal-desc { font-size: 16px; line-height: 1.85; color: #b9cddd; margin-bottom: 24px; }
 .modal-spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
 .mspec { padding: 14px 0; border-top: 1px solid var(--line); }
 .mspec-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #7fa0b9; margin-bottom: 6px; }
 .mspec-val { display: block; font-size: 14px; color: #e6f2fb; line-height: 1.6; }
-.modal-highlights { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.modal-highlights { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.modal-analysis { margin: 0 0 24px; }
+.modal-analysis h3 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.analysis-block { padding: 11px 0; border-top: 1px solid var(--line); }
+.analysis-block strong { display: block; font-size: 13px; color: #e6f2fb; margin-bottom: 5px; }
+.analysis-block p { margin: 0; font-size: 13px; line-height: 1.65; color: #a9c2d5; }
 .modal-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: auto; }
 
 @media (max-width: 1100px) {

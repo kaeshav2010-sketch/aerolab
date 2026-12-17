@@ -5,6 +5,7 @@ import { Search, X, ArrowRight, Gauge, MapPin, Sparkles } from 'lucide-react'
 import { aircraft as fallbackAircraft, categories as fallbackCategories } from '../data/content'
 import type { Aircraft } from '../data/content'
 import { api } from '../lib/api'
+import { onImageError } from '../lib/images'
 import './DiscoverPage.css'
 
 type AnyAircraft = Aircraft & { engineType?: string; features?: string[]; matchReason?: string; score?: number }
@@ -139,7 +140,7 @@ export default function DiscoverPage() {
                     initial={{opacity:0, y:20}} whileInView={{opacity:1, y:0}} viewport={{once:true, margin:'-40px'}}
                     transition={{duration:0.5, delay: i*0.04}}>
                     <div className="ac-img">
-                      <img src={a.image} alt={a.name} loading="lazy" />
+                      <img src={a.image} alt={a.name} loading="lazy" onError={onImageError} />
                       <div className="ac-img-overlay" />
                       <span className="tag accent ac-tag">{a.category}</span>
                     </div>
@@ -170,7 +171,7 @@ export default function DiscoverPage() {
                 onClick={e => e.stopPropagation()}>
                 <button className="modal-close" onClick={closeModel} aria-label="Close"><X size={20} /></button>
               <div className="modal-media">
-                <img src={active.image} alt={active.name} />
+                <img src={active.image} alt={active.name} onError={onImageError} />
                 <div className="modal-media-overlay" />
                 <div className="modal-media-text">
                   <span className="tag accent">{active.category}</span>
@@ -187,8 +188,19 @@ export default function DiscoverPage() {
                   <div className="mspec"><span className="mspec-label">Category</span><span className="mspec-val">{active.category}</span></div>
                 </div>
                 <div className="modal-highlights">
-                  {active.highlights.map(h => <span key={h} className="tag">{h}</span>)}
+                  {(active.highlights || []).map(h => <span key={h} className="tag">{h}</span>)}
                 </div>
+                {!!active.analysis?.length && (
+                  <div className="modal-analysis">
+                    <h3>Full analysis</h3>
+                    {active.analysis.map(section => (
+                      <div className="analysis-block" key={section.title}>
+                        <strong>{section.title}</strong>
+                        <p>{section.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="modal-actions">
                   <Link to={`/experience?model=${active.id}`} className="btn btn-primary">View airflow & mechanics <ArrowRight size={18} /></Link>
                   <button className="btn btn-ghost" onClick={closeModel}>Close</button>

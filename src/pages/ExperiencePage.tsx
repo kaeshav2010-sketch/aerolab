@@ -5,6 +5,7 @@ import { Play, Pause, Wind, Gauge, RotateCcw, Activity, Fan, Box, Layers, Calcul
 import { aircraft as fallbackAircraft } from '../data/content'
 import Aircraft3D from '../components/Aircraft3D'
 import { api } from '../lib/api'
+import { onImageError } from '../lib/images'
 import './ExperiencePage.css'
 
 type PartId = 'fan' | 'compressor' | 'combustor' | 'turbine' | 'nozzle' | 'wing' | 'fuselage' | 'cockpit' | 'tail'
@@ -529,7 +530,7 @@ export default function ExperiencePage() {
             <p className="xp-lead">Click an engine or airframe part to see how it works. Watch airflow move through the turbofan and over the wing, then use the mechanics sidebar to calculate real aerospace values.</p>
           </div>
           <div className="xp-model-badge glass" style={{display:'flex', gap:14, alignItems:'center'}}>
-            <img src={model.image} alt={model.name} style={{width:120, height:78, objectFit:'cover', borderRadius:10, border:'1px solid rgba(140,190,230,0.2)'}} />
+            <img src={model.image} alt={model.name} onError={onImageError} style={{width:120, height:78, objectFit:'cover', borderRadius:10, border:'1px solid rgba(140,190,230,0.2)'}} />
             <div>
               <span className="xp-model-label">Selected model (exact aircraft)</span>
               <strong className="display">{model.name}</strong>
@@ -563,7 +564,7 @@ export default function ExperiencePage() {
 
           <div className="glass" style={{margin:'12px 16px 0', padding:'12px', display:'grid', gridTemplateColumns:'minmax(240px, 380px) 1fr', gap:14, alignItems:'stretch'}}>
             <div style={{position:'relative', borderRadius:12, overflow:'hidden', minHeight:220, background:'#081a2b'}}>
-              <img src={model.image} alt={model.name} style={{width:'100%', height:'100%', objectFit:'cover', display:'block', filter:'saturate(0.85) contrast(1.05)'}} />
+              <img src={model.image} alt={model.name} onError={onImageError} style={{width:'100%', height:'100%', objectFit:'cover', display:'block', filter:'saturate(0.85) contrast(1.05)'}} />
               <div style={{position:'absolute', inset:0, background:'linear-gradient(180deg,rgba(3,10,18,0.05),rgba(3,10,18,0.45))'}} />
               {[
                 {id:'cockpit', left:'72%', top:'38%', label:'Cockpit'},
@@ -622,7 +623,7 @@ export default function ExperiencePage() {
                     onPointerMove={(e) => { if (!imgDrag.current.dragging) return; const dx = e.clientX - imgDrag.current.x; const dy = e.clientY - imgDrag.current.y; setImgRot({ x: Math.max(-25, Math.min(25, imgDrag.current.rx - dy * 0.25)), y: Math.max(-35, Math.min(35, imgDrag.current.ry + dx * 0.25)) }); }}
                     onPointerUp={(e) => { imgDrag.current.dragging = false; setImgDragging(false); try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId) } catch {} }}
                     onPointerLeave={() => { imgDrag.current.dragging = false; setImgDragging(false); }}>
-                    <img src={model.image} alt={model.name} style={{width:'100%', height:'100%', objectFit:'contain', display:'block', filter:'saturate(0.95) contrast(1.05) brightness(0.9)', background:'#0a2238'}} draggable={false} />
+                    <img src={model.image} alt={model.name} onError={onImageError} style={{width:'100%', height:'100%', objectFit:'contain', display:'block', filter:'saturate(0.95) contrast(1.05) brightness(0.9)', background:'#0a2238'}} draggable={false} />
                     <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid meet" style={{position:'absolute', inset:0, width:'100%', height:'100%', pointerEvents:'none'}}>
                       {(showStream) && [150,200,250,300,350,400].map((y,i)=> (
                         <path key={y} d={`M 20 ${y} C 220 ${y-20-i*2}, 420 ${y+10}, 620 ${y-10} S 980 ${y+15}, 1180 ${y-5}`} fill="none" stroke={i%2===0 ? 'rgba(125,211,255,0.55)' : 'rgba(184,233,255,0.42)'} strokeWidth="2" strokeDasharray="14 12">

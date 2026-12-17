@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Environment, Html } from '@react-three/drei'
 import * as THREE from 'three'
+import { onImageError } from '../lib/images'
 
 export type PartId = 'fan' | 'compressor' | 'combustor' | 'turbine' | 'nozzle' | 'wing' | 'fuselage' | 'cockpit' | 'tail'
 
@@ -432,7 +433,7 @@ export default function Aircraft3D({ selected, onSelect, engineType, playing, sp
   const controls = useRef<any>(null)
   return (
     <div style={{ width: '100%', height: '100%', minHeight: 340, borderRadius: 16, overflow: 'hidden', background: 'linear-gradient(180deg,#1f5f99 0%, #7fc0df 60%, #8db391 100%)', position: 'relative' }}>
-      {image && <img src={image} alt={name || 'Aircraft'} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', opacity:0.22, filter:'saturate(0.7) contrast(1.05)'}} />}
+      {image && <img src={image} alt={name || 'Aircraft'} onError={onImageError} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', opacity:0.22, filter:'saturate(0.7) contrast(1.05)'}} />}
       <div style={{ position: 'absolute', left: 12, top: 12, zIndex: 2, background: 'rgba(7,25,43,0.78)', color: '#dff4ff', padding: '6px 10px', borderRadius: 10, fontSize: 11, border: '1px solid rgba(140,210,255,0.25)' }}>
         <strong style={{ display: 'block', fontSize: 12 }}>{name || 'Aircraft'}</strong>
         <span style={{ opacity: 0.8 }}>{category || 'Aircraft'} · {engineCount || 1} engine{(engineCount || 1) > 1 ? 's' : ''} · rotate & click parts</span>
@@ -441,7 +442,7 @@ export default function Aircraft3D({ selected, onSelect, engineType, playing, sp
         Flow: {flowMode === 'both' ? 'Particles + Streamline' : flowMode}
       </div>
       {image && <div style={{position:'absolute', right:12, bottom:12, zIndex:2, width:170, borderRadius:10, overflow:'hidden', border:'1px solid rgba(140,210,255,0.3)', background:'rgba(7,25,43,0.7)'}}>
-        <img src={image} alt={name || 'Aircraft'} style={{width:'100%', height:100, objectFit:'cover', display:'block'}} />
+        <img src={image} alt={name || 'Aircraft'} onError={onImageError} style={{width:'100%', height:100, objectFit:'cover', display:'block'}} />
         <div style={{padding:'6px 8px', fontSize:10, color:'#dff4ff'}}>Real {name} reference</div>
       </div>}
       <Canvas camera={{ position: [5.5, 2.2, 5.5], fov: 45 }} shadows>
