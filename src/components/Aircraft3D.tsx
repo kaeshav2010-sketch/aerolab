@@ -231,7 +231,7 @@ function FanBlades({ playing, speedMul, selected, onSelect, profile }: { playing
   const over = (e: any) => { e.stopPropagation(); document.body.style.cursor = 'pointer' }
   const out = () => { document.body.style.cursor = 'auto' }
   return (
-    <group position={[-2.2, 0, 0]}>
+    <group position={[1.9, 0, 0]}>
       <mesh rotation={[0, 0, Math.PI / 2]} onClick={pick} onPointerOver={over} onPointerOut={out}>
         <cylinderGeometry args={[0.72, 0.72, 0.25, 28]} />
         <meshStandardMaterial color={isSel ? '#4fd1ff' : '#5f86a5'} emissive={isSel ? '#4fd1ff' : '#000'} emissiveIntensity={isSel ? 0.35 : 0} metalness={0.6} roughness={0.3} transparent opacity={0.35} side={THREE.DoubleSide} />
@@ -245,7 +245,7 @@ function FanBlades({ playing, speedMul, selected, onSelect, profile }: { playing
         ))}
         <mesh rotation={[0, 0, Math.PI / 2]} onClick={pick}><sphereGeometry args={[0.16, 20, 20]} /><meshStandardMaterial color="#dff3ff" metalness={0.7} roughness={0.2} /></mesh>
       </group>
-      {isSel && <Html distanceFactor={8} position={[0, 1.1, 0]} center><div style={{ background: 'rgba(7,25,43,0.92)', color: '#bfeaff', padding: '4px 9px', borderRadius: 8, fontSize: 11, border: '1px solid rgba(79,209,255,0.55)', whiteSpace: 'nowrap' }}>{isProp ? 'Propeller / Inlet' : 'Fan / Inlet'} selected</div></Html>}
+      {isSel && <Html distanceFactor={8} position={[0, 1.1, 0]} center><div style={{ background: 'rgba(7,25,43,0.92)', color: '#bfeaff', padding: '4px 9px', borderRadius: 8, fontSize: 11, border: '1px solid rgba(79,209,255,0.55)', whiteSpace: 'nowrap' }}>{isProp ? 'Propeller / Inlet (front)' : 'Fan / Inlet (front)'} selected</div></Html>}
     </group>
   )
 }
@@ -254,11 +254,12 @@ function EngineCore({ selected, onSelect, profile }: { selected: PartId; onSelec
   const isAfterburner = !!profile?.hasAfterburner || profile?.engineType === 'afterburning-turbofan'
   return (
     <group>
-      <Selectable id="compressor" selected={selected} onSelect={onSelect} position={[-1.2, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#6f90aa" emissive="#7cc7ff" geometry="cylinder" args={[0.42, 0.55, 0.9, 24]} label="Compressor" />
-      <Selectable id="combustor" selected={selected} onSelect={onSelect} position={[-0.2, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#7a6a64" emissive="#ffb86b" geometry="cylinder" args={[0.52, 0.48, 0.9, 24]} label="Combustor" />
-      <Selectable id="turbine" selected={selected} onSelect={onSelect} position={[0.7, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#8a6f73" emissive="#ff9a8a" geometry="cylinder" args={[0.38, 0.5, 0.8, 24]} label="Turbine" />
-      <Selectable id="nozzle" selected={selected} onSelect={onSelect} position={[1.6, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#5f7f86" emissive="#7cf7c5" geometry="cylinder" args={[0.28, 0.45, 0.9, 24]} label="Nozzle" />
-      {isAfterburner && <mesh position={[2.35, 0, 0]} rotation={[0, 0, Math.PI / 2]}><coneGeometry args={[0.24, 1.0, 16]} /><meshStandardMaterial color="#ff9a5a" emissive="#ff6a2a" emissiveIntensity={0.9} transparent opacity={0.7} /></mesh>}
+      {/* Air enters from +X (nose/front) and exits toward -X (tail/rear). */}
+      <Selectable id="compressor" selected={selected} onSelect={onSelect} position={[1.0, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#6f90aa" emissive="#7cc7ff" geometry="cylinder" args={[0.55, 0.42, 0.9, 24]} label="Compressor" />
+      <Selectable id="combustor" selected={selected} onSelect={onSelect} position={[0.0, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#7a6a64" emissive="#ffb86b" geometry="cylinder" args={[0.52, 0.48, 0.9, 24]} label="Combustor" />
+      <Selectable id="turbine" selected={selected} onSelect={onSelect} position={[-0.9, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#8a6f73" emissive="#ff9a8a" geometry="cylinder" args={[0.5, 0.38, 0.8, 24]} label="Turbine" />
+      <Selectable id="nozzle" selected={selected} onSelect={onSelect} position={[-1.8, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#5f7f86" emissive="#7cf7c5" geometry="cylinder" args={[0.45, 0.28, 0.9, 24]} label="Nozzle" />
+      {isAfterburner && <mesh position={[-2.5, 0, 0]} rotation={[0, 0, Math.PI / 2]}><coneGeometry args={[0.24, 1.0, 16]} /><meshStandardMaterial color="#ff9a5a" emissive="#ff6a2a" emissiveIntensity={0.9} transparent opacity={0.7} /></mesh>}
     </group>
   )
 }
@@ -405,11 +406,11 @@ function CameraFocus({ selected, category, controls }: { selected: PartId; categ
   const last = useRef<PartId | null>(selected)
   const t0 = useRef(-10)
   const targets: Record<PartId, { pos: [number, number, number]; look: [number, number, number] }> = {
-    fan: { pos: [4.2, 1.4, 4.0], look: [-1.2, -0.2, 0.8] },
-    compressor: { pos: [3.6, 1.2, 3.2], look: [-0.8, -0.2, 0.6] },
-    combustor: { pos: [3.2, 1.3, 2.8], look: [-0.2, -0.1, 0.4] },
-    turbine: { pos: [3.4, 1.2, 2.8], look: [0.4, -0.1, 0.4] },
-    nozzle: { pos: [4.2, 1.2, 2.6], look: [1.2, -0.1, 0.2] },
+    fan: { pos: [4.8, 1.4, 3.8], look: [2.0, -0.2, 0.8] },
+    compressor: { pos: [3.8, 1.2, 3.2], look: [1.1, -0.2, 0.6] },
+    combustor: { pos: [2.8, 1.3, 2.8], look: [0.2, -0.1, 0.4] },
+    turbine: { pos: [1.6, 1.2, 2.8], look: [-0.7, -0.1, 0.4] },
+    nozzle: { pos: [0.8, 1.2, 2.8], look: [-1.8, -0.1, 0.2] },
     wing: { pos: [4.8, 2.8, 4.8], look: [0, -0.1, 0] },
     fuselage: { pos: [5.8, 1.8, 4.8], look: [0.2, 0.1, 0] },
     cockpit: { pos: [4.8, 1.6, 2.2], look: [2.2, 0.25, 0] },
