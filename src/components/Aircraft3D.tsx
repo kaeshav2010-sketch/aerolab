@@ -1,5 +1,9 @@
 import { useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useLoader } from '@react-three/fiber'
+import { useGLTF } from '@react-three/drei'
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
+import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js'
+import { Suspense } from 'react'
 import { OrbitControls, Environment, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { onImageError } from '../lib/images'
@@ -18,6 +22,8 @@ type Props = {
   name?: string
   flowMode?: 'particles' | 'stream' | 'both'
   image?: string
+  modelUrl?: string
+  modelMtl?: string
 }
 
 type StreamKind = 'bypass' | 'core' | 'exhaust' | 'body' | 'wing'
@@ -324,7 +330,51 @@ function WingSurface({ span, depth, y = -0.05, color = '#7f9bb2', sweep = 0 }: {
   )
 }
 
-function AircraftModel({ selected, onSelect, engineType, playing, speedMul, profile, category, engineCount }: Props) {
+function RealGLBModel({ url }: { url: string }) {
+  const gltf = useGLTF(url) as any
+  return <primitive object={gltf.scene.clone()} scale={1.8} position={[0, -0.2, 0]} rotation={[0, Math.PI / 2, 0]} />
+}
+function SpinningFan({ position, radius = 0.28, playing, speedMul = 1 }: { position: [number, number, number]; radius?: number; playing?: boolean; speedMul?: number }) {
+  const ref = useRef<any>(null)
+  useFrame((_, d) => { if (ref.current && playing !== false) ref.current.rotation.x += d * 8 * speedMul })
+  return (
+    <group position={position} rotation={[0, 0, Math.PI / 2]}>
+      <mesh ref={ref}>
+        <cylinderGeometry args={[radius, radius, 0.04, 20]} />
+        <meshStandardMaterial color="#cfd8e3" metalness={0.5} roughness={0.3} transparent opacity={0.85} />
+      </mesh>
+      <mesh>
+        <torusGeometry args={[radius, 0.025, 10, 28]} />
+        <meshStandardMaterial color="#8ea4b8" metalness={0.5} roughness={0.35} />
+      </mesh>
+    </group>
+  )
+}
+
+function RealOBJModel({ url, mtl }: { url: string; mtl: string }) {
+  const materials = useLoader(MTLLoader, mtl)
+  const obj = useLoader(OBJLoader, url, (loader: any) => { materials.preload(); loader.setMaterials(materials) })
+  return <primitive object={obj.clone()} scale={0.015} position={[0, -0.5, 0]} rotation={[0, -Math.PI / 2, 0]} />
+}
+function RealAircraftModel({ url, mtl }: { url: string; mtl?: string }) {
+  const isObj = url.toLowerCase().endsWith('.obj')
+  if (isObj) return <RealOBJModel url={url} mtl={mtl || url.replace(/\.obj$/i, '.mtl')} />
+  return <RealGLBModel url={url} />
+}
+
+function AircraftModel({ selected, onSelect, engineType, playing, speedMul, profile, category, engineCount, modelUrl, modelMtl }: any) {
+  if (modelUrl) {
+    return (
+      <group>
+        <RealAircraftModel url={modelUrl} mtl={modelMtl} />
+        {/* Spinning inlet fans overlay (working model) */}
+        <SpinningFan position={[1.35, -0.55, 1.15]} radius={0.22} playing={playing} speedMul={speedMul} />
+        <SpinningFan position={[1.35, -0.55, -1.15]} radius={0.22} playing={playing} speedMul={speedMul} />
+        <SpinningFan position={[1.35, -0.55, 2.1]} radius={0.18} playing={playing} speedMul={speedMul} />
+        <SpinningFan position={[1.35, -0.55, -2.1]} radius={0.18} playing={playing} speedMul={speedMul} />
+      </group>
+    )
+  }
   const cat = category || 'Commercial'
   const isHeli = cat === 'Helicopter'
   const isUav = cat === 'UAV'
@@ -432,7 +482,7 @@ function CameraFocus({ selected, category, controls }: { selected: PartId; categ
   return null
 }
 
-export default function Aircraft3D({ selected, onSelect, engineType, playing, speedMul, profile, category, engineCount, name, flowMode = 'both', image }: Props) {
+export default function Aircraft3D({ selected, onSelect, engineType, playing, speedMul, profile, category, engineCount, name, flowMode = 'both', image, modelUrl, modelMtl }: Props) {
   const isHeli = category === 'Helicopter'
   const controls = useRef<any>(null)
   return (
@@ -454,7 +504,7 @@ export default function Aircraft3D({ selected, onSelect, engineType, playing, sp
         <directionalLight position={[6, 8, 4]} intensity={1.2} castShadow />
         <directionalLight position={[-4, 3, -4]} intensity={0.4} />
         <group position={[0, isHeli ? 0.3 : 0.2, 0]}>
-          <AircraftModel selected={selected} onSelect={onSelect} engineType={engineType} playing={playing} speedMul={speedMul} profile={profile} category={category} engineCount={engineCount} name={name} />
+          <Suspense fallback={null}><AircraftModel selected={selected} onSelect={onSelect} engineType={engineType} playing={playing} speedMul={speedMul} profile={profile} category={category} engineCount={engineCount} modelUrl={modelUrl} modelMtl={modelMtl} /></Suspense>
           {(flowMode === 'particles' || flowMode === 'both') && <AirflowStreams playing={playing} speedMul={speedMul} profile={profile} category={category} engineCount={engineCount} />}
           {(flowMode === 'stream' || flowMode === 'both') && <AirflowStreamlines playing={playing} speedMul={speedMul} profile={profile} category={category} engineCount={engineCount} />}
         </group>
