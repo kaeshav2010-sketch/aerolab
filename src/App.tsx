@@ -10,13 +10,6 @@ import HelpPage from './pages/HelpPage'
 import AboutPage from './pages/AboutPage'
 import AdminPage from './pages/AdminPage'
 
-function Protected({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth()
-  const loc = useLocation()
-  if (!user) return <Navigate to="/login" state={{ from: loc }} replace />
-  return <>{children}</>
-}
-
 function CreatorOnly({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
   const loc = useLocation()
@@ -31,7 +24,7 @@ export default function App() {
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/login" element={<LoginPage />} />
-        <Route element={<Protected><AppShell /></Protected>}>
+        <Route element={<AppShell />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/discover" element={<DiscoverPage />} />
           <Route path="/experience" element={<ExperiencePage />} />

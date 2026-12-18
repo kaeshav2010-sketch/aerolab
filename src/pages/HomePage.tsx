@@ -28,7 +28,7 @@ const offers = [
 ]
 
 const steps = [
-  { num: '01', title: 'Sign in', desc: 'Create an account or log in with any email and password to enter the studio.' },
+  { num: '01', title: 'Open & explore', desc: 'Start instantly in demo mode, or sign in from the menu if you want an account.' },
   { num: '02', title: 'Explore & interact', desc: 'Pick an aircraft from the catalog, open the Experience, and click engine/airframe parts.' },
   { num: '03', title: 'Understand the math', desc: 'Read the mechanics and run live calculations alongside the visuals.' },
 ]

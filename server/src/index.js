@@ -14,9 +14,29 @@ import { helpStore, descriptionStore, usersStore, activityStore, makeId, recordA
 const app = express();
 const PORT = Number(process.env.PORT || 8787);
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || process.env.RENDER_EXTERNAL_URL || '';
+const MAX_VISITS_PER_IP = 10;
+const ipAccess = new Map();
+
+function clientIp(req) {
+  return (req.headers['x-forwarded-for']?.toString().split(',')[0].trim() || req.socket.remoteAddress || 'unknown');
+}
 
 app.use(cors({ origin: CLIENT_ORIGIN || true, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
+
+// Demo access limit: allow 10 website page visits per IP address.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api/')) return next();
+  if (path.extname(req.path)) return next(); // static assets
+  const ip = clientIp(req);
+  const n = (ipAccess.get(ip) || 0) + 1;
+  ipAccess.set(ip, n);
+  if (n > MAX_VISITS_PER_IP) {
+    return res.status(429).type('html').send(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AeroLab access limit</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#071a2b;color:#e7f3fb;font-family:Arial,sans-serif;padding:24px}.card{max-width:560px;background:#0d2438;border:1px solid #26445d;border-radius:18px;padding:28px}h1{margin:0 0 10px;font-size:28px}p{margin:0;color:#a9c2d5;line-height:1.7}.tag{display:inline-block;margin-bottom:14px;padding:6px 10px;border-radius:999px;background:#112d45;color:#7fd3ff;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}</style></head><body><div class="card"><div class="tag">AeroLab demo</div><h1>Demo access limit reached</h1><p>This IP address has used its 10 demo visits. Please contact the AeroLab team for full access.</p></div></body></html>`);
+  }
+  res.setHeader('X-AeroLab-Demo-Visits-Remaining', String(Math.max(0, MAX_VISITS_PER_IP - n)));
+  next();
+});
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'AeroLab API', time: new Date().toISOString() }));
 

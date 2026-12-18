@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X, Compass, HelpCircle, Info, Home, Wind, LogOut, User, Shield } from 'lucide-react'
+import { Menu, X, Compass, HelpCircle, Info, Home, Wind, LogOut, User, Shield, LogIn } from 'lucide-react'
 import { useAuth } from '../context/authStore'
 import './AppShell.css'
 
@@ -22,8 +22,10 @@ export default function AppShell() {
   const loc = useLocation()
   const nav = useNavigate()
   const navItems = user?.role === 'creator'
-    ? [...baseNavItems, { to: '/admin', label: 'Admin', icon: Shield, note: 'Creator-only usage dashboard' }]
-    : baseNavItems
+    ? [...baseNavItems, { to: '/admin', label: 'Admin', icon: Shield, note: 'Creator-only usage dashboard' }, { to: '/login', label: 'Account', icon: LogIn, note: 'You are signed in' }]
+    : user
+      ? [...baseNavItems, { to: '/login', label: 'Account', icon: LogIn, note: 'Manage your sign-in' }]
+      : [...baseNavItems, { to: '/login', label: 'Login', icon: LogIn, note: 'Sign in or create an account' }]
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30)
@@ -38,7 +40,7 @@ export default function AppShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const handleLogout = () => { logout(); nav('/login') }
+  const handleLogout = () => { logout(); nav('/') }
 
   return (
     <div className="app-shell">
@@ -58,10 +60,17 @@ export default function AppShell() {
           </nav>
 
           <div className="topbar-right">
-            <div className="user-pill" title={user?.email}>
-              <User size={14} />
-              <span className="user-pill-name">{user?.name?.split(' ')[0] || 'Student'}</span>
-            </div>
+            {user ? (
+              <div className="user-pill" title={user?.email}>
+                <User size={14} />
+                <span className="user-pill-name">{user?.name?.split(' ')[0] || 'Student'}</span>
+              </div>
+            ) : (
+              <NavLink to="/login" className="user-pill" title="Sign in">
+                <LogIn size={14} />
+                <span className="user-pill-name">Login</span>
+              </NavLink>
+            )}
             <button className="menu-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="main-menu">
               <span className="menu-btn-label">Menu</span>
               <Menu size={20} />
@@ -100,14 +109,29 @@ export default function AppShell() {
                   })}
                 </nav>
                 <div className="menu-drawer-foot">
-                  <div className="menu-user">
-                    <div className="menu-user-avatar">{(user?.name || 'S').charAt(0)}</div>
-                    <div>
-                      <div className="menu-user-name">{user?.name}</div>
-                      <div className="menu-user-email">{user?.email}</div>
-                    </div>
-                  </div>
-                  <button className="menu-logout" onClick={handleLogout}><LogOut size={16} /> Sign out</button>
+                  {user ? (
+                    <>
+                      <div className="menu-user">
+                        <div className="menu-user-avatar">{(user?.name || 'S').charAt(0)}</div>
+                        <div>
+                          <div className="menu-user-name">{user?.name}</div>
+                          <div className="menu-user-email">{user?.email}</div>
+                        </div>
+                      </div>
+                      <button className="menu-logout" onClick={handleLogout}><LogOut size={16} /> Sign out</button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="menu-user">
+                        <div className="menu-user-avatar">G</div>
+                        <div>
+                          <div className="menu-user-name">Demo guest</div>
+                          <div className="menu-user-email">Sign in to save your account</div>
+                        </div>
+                      </div>
+                      <NavLink className="menu-logout" to="/login" onClick={() => setOpen(false)}><LogIn size={16} /> Log in / Create account</NavLink>
+                    </>
+                  )}
                 </div>
               </div>
             </motion.aside>

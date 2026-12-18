@@ -78,14 +78,15 @@ function AirflowStreams({ playing, speedMul, profile, category, engineCount }: {
       const x = i * 3
       const y = i * 3 + 1
       const z = i * 3 + 2
-      arr[x] += speeds[i] * step
+      // Move front (nose/+X) -> rear (tail/-X): real relative airflow direction.
+      arr[x] -= speeds[i] * step
       // whole-aircraft flow bends over fuselage/wing
       if (i < 150) {
         const overBody = Math.abs(arr[z]) < 0.8 && arr[x] > -1.8 && arr[x] < 2.2
         arr[y] += overBody ? 0.012 * step : -0.003 * step
       }
-      if (arr[x] > 5.2) {
-        arr[x] = -5.5
+      if (arr[x] < -5.5) {
+        arr[x] = 5.5
         arr[y] = (i < 90 ? 0.15 : i < 150 ? -0.05 : (isHeli ? 0.2 : -0.55)) + (noise(i + Math.floor(arr[x] * 10), 2) - 0.5) * (i < 90 ? 0.9 : 0.35)
       }
     }
@@ -113,7 +114,8 @@ function AirflowStreamlines({ playing, speedMul, profile, category, engineCount 
     const makeLine = (y: number, z: number, color: string, speed: number, phase: number, bend = 0) => {
       const pts: THREE.Vector3[] = []
       for (let i = 0; i < 28; i++) {
-        const x = -5.5 + i * 0.42
+        // Front (nose/+X) -> rear (tail/-X), matching real relative airflow.
+        const x = 5.5 - i * 0.42
         const by = bend * Math.exp(-Math.pow((x + 0.5) / 2.2, 2)) * (z >= 0 ? 1 : -0.6)
         pts.push(new THREE.Vector3(x, y + by, z))
       }
@@ -151,7 +153,8 @@ function AirflowStreamlines({ playing, speedMul, profile, category, engineCount 
       const pulse = (Math.sin(t * (1.5 * l.speed * (speedMul || 1)) + l.phase) + 1) / 2
       mat.opacity = 0.15 + pulse * 0.55
       mat.transparent = true
-      child.position.x = ((t * 0.8 * l.speed * (speedMul || 1) + l.phase) % 1.2) - 0.6
+      // Negative drift: front-to-rear airflow motion.
+      child.position.x = -(((t * 0.8 * l.speed * (speedMul || 1) + l.phase) % 1.2) - 0.6)
     })
   })
 
