@@ -666,7 +666,7 @@ export default function ExperiencePage() {
 
             {viewMode === '3d' && (
               <div style={{position:'absolute', inset:0, zIndex:2}}>
-                <Aircraft3D selected={selected} onSelect={selectPart} engineType={engineType} playing={playing} speedMul={speedMul} profile={profile} category={model?.category || 'Commercial'} engineCount={model?.engineCount || 2} name={model?.name || 'Aircraft'} flowMode={(showParticles && showStream) ? 'both' : showStream ? 'stream' : 'particles'} image={model.image} modelUrl={model?.id === 'a320neo' ? '/models/a320neo.obj' : undefined} modelMtl={model?.id === 'a320neo' ? '/models/a320neo.mtl' : undefined} />
+                <Aircraft3D selected={selected} onSelect={selectPart} engineType={engineType} playing={playing} speedMul={speedMul} profile={profile} category={model?.category || 'Commercial'} engineCount={model?.engineCount || 2} name={model?.name || 'Aircraft'} flowMode={(showParticles && showStream) ? 'both' : showStream ? 'stream' : 'particles'} image={model.image} />
               </div>
             )}
 
