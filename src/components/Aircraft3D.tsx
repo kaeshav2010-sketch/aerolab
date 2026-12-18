@@ -255,10 +255,10 @@ function EngineCore({ selected, onSelect, profile }: { selected: PartId; onSelec
   return (
     <group>
       {/* Air enters from +X (nose/front) and exits toward -X (tail/rear). */}
-      <Selectable id="compressor" selected={selected} onSelect={onSelect} position={[1.0, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#6f90aa" emissive="#7cc7ff" geometry="cylinder" args={[0.55, 0.42, 0.9, 24]} label="Compressor" />
-      <Selectable id="combustor" selected={selected} onSelect={onSelect} position={[0.0, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#7a6a64" emissive="#ffb86b" geometry="cylinder" args={[0.52, 0.48, 0.9, 24]} label="Combustor" />
-      <Selectable id="turbine" selected={selected} onSelect={onSelect} position={[-0.9, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#8a6f73" emissive="#ff9a8a" geometry="cylinder" args={[0.5, 0.38, 0.8, 24]} label="Turbine" />
-      <Selectable id="nozzle" selected={selected} onSelect={onSelect} position={[-1.8, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#5f7f86" emissive="#7cf7c5" geometry="cylinder" args={[0.45, 0.28, 0.9, 24]} label="Nozzle" />
+      <Selectable id="compressor" selected={selected} onSelect={onSelect} position={[1.0, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#6f90aa" emissive="#7cc7ff" geometry="cylinder" args={[0.42, 0.55, 0.9, 24]} label="Compressor" />
+      <Selectable id="combustor" selected={selected} onSelect={onSelect} position={[0.0, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#7a6a64" emissive="#ffb86b" geometry="cylinder" args={[0.48, 0.52, 0.9, 24]} label="Combustor" />
+      <Selectable id="turbine" selected={selected} onSelect={onSelect} position={[-0.9, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#8a6f73" emissive="#ff9a8a" geometry="cylinder" args={[0.38, 0.5, 0.8, 24]} label="Turbine" />
+      <Selectable id="nozzle" selected={selected} onSelect={onSelect} position={[-1.8, 0, 0]} rotation={[0, 0, Math.PI / 2]} color="#5f7f86" emissive="#7cf7c5" geometry="cylinder" args={[0.28, 0.45, 0.9, 24]} label="Nozzle" />
       {isAfterburner && <mesh position={[-2.5, 0, 0]} rotation={[0, 0, Math.PI / 2]}><coneGeometry args={[0.24, 1.0, 16]} /><meshStandardMaterial color="#ff9a5a" emissive="#ff6a2a" emissiveIntensity={0.9} transparent opacity={0.7} /></mesh>}
     </group>
   )
