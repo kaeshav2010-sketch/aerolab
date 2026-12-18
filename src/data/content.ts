@@ -23,53 +23,6 @@ export const aircraft: Aircraft[] = [
     "engineCount": 2,
     "features": [
       "twin engine",
-      "narrow body",
-      "airbus",
-      "a320",
-      "neo",
-      "fly-by-wire",
-      "winglets",
-      "efficient"
-    ],
-    "id": "a320neo",
-    "name": "Airbus A320neo",
-    "category": "Commercial",
-    "manufacturer": "Airbus",
-    "role": "Narrow-body airliner",
-    "engine": "2 x CFM LEAP-1A / PW1100G high-bypass turbofan",
-    "engineType": "high-bypass-turbofan",
-    "speed": "Mach 0.78 (840 km/h)",
-    "range": "6,300 km",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/IndiGo_Airbus_A320neo_F-WWDG_(to_VT-ITI)_(28915135713).jpg?width=900",
-    "description": "A modern short-to-medium haul airliner known for high-bypass turbofan efficiency, winglet vortex control, and fly-by-wire control.",
-    "highlights": [
-      "High-bypass turbofan flow",
-      "Winglet vortex control",
-      "Fly-by-wire pitch response"
-    ],
-    "analysis": [
-      {
-        "title": "Airframe & aerodynamics",
-        "text": "Airframe: the wing, tail and control surfaces set the lift, drag and stability behavior of this configuration. A modern short-to-medium haul airliner known for high-bypass turbofan efficiency, winglet vortex control, and fly-by-wire control."
-      },
-      {
-        "title": "Propulsion & airflow",
-        "text": "Powerplant: 2 x CFM LEAP-1A / PW1100G high-bypass turbofan. Winglet vortex control."
-      },
-      {
-        "title": "Flight mechanics",
-        "text": "Fly-by-wire pitch response. Typical performance: Mach 0.78 (840 km/h) cruise and 6,300 km range."
-      },
-      {
-        "title": "Learning focus",
-        "text": "Open this model in Experience to inspect high-bypass turbofan flow, winglet vortex control, fly-by-wire pitch response through clickable parts, airflow views and live mechanics calculations."
-      }
-    ]
-  },
-  {
-    "engineCount": 2,
-    "features": [
-      "twin engine",
       "wide body",
       "composite",
       "long haul",
